@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05070d">
+<meta name="color-scheme" content="dark">
+<title>对照实验 · PLANT//SCAN</title>
+<style>
+:root{
+  --bg:#05070d;--panel:rgba(9,15,26,.82);--line:rgba(0,240,255,.22);
+  --text:#d7f9ff;--muted:#6f8fa3;--cyan:#00f0ff;--magenta:#ff2bd6;--green:#39ff88;--amber:#ffb000;--red:#ff3b5c;
+  --mono:"JetBrains Mono","SF Mono",Menlo,Consolas,"PingFang SC","Microsoft YaHei",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --cut:10px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--text);font:15px/1.6 var(--sans);
+  background:
+    radial-gradient(ellipse at 50% -10%,rgba(0,240,255,.16),transparent 60%),
+    linear-gradient(rgba(0,240,255,.05) 1px,transparent 1px) 0 0/28px 28px,
+    linear-gradient(90deg,rgba(0,240,255,.05) 1px,transparent 1px) 0 0/28px 28px,
+    var(--bg)}
+main{max-width:720px;margin:0 auto;padding:14px 16px calc(28px + env(safe-area-inset-bottom))}
+a{color:var(--cyan)}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin:4px 0 2px}
+h1{margin:0;font:800 22px/1.1 var(--mono);letter-spacing:.06em;color:var(--cyan);text-shadow:0 0 6px rgba(0,240,255,.8)}
+.back{font:12px var(--mono);letter-spacing:.06em;white-space:nowrap}
+.sub{font:12px/1.6 var(--mono);color:var(--muted);margin:4px 0 10px}
+.panel{position:relative;background:var(--panel);border:1px solid var(--line);padding:12px;margin:12px 0;
+  clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut))}
+.label{font:11px var(--mono);letter-spacing:.18em;color:var(--cyan);margin:0 0 10px;text-transform:uppercase}
+.label::before{content:"// ";color:var(--magenta)}
+.steps{margin:0;padding-left:20px;font-size:14px}
+.steps li{margin:3px 0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+button,.btn{appearance:none;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  font:600 13px var(--mono);letter-spacing:.04em;color:var(--cyan);background:rgba(0,240,255,.06);padding:10px 12px;
+  box-shadow:inset 0 0 0 1px rgba(0,240,255,.55);text-decoration:none}
+button:hover,.btn:hover{background:rgba(0,240,255,.14)}
+button.primary{background:var(--cyan);color:#001318}
+button.danger{color:var(--red);background:rgba(255,59,92,.06);box-shadow:inset 0 0 0 1px rgba(255,59,92,.55)}
+button.magenta{color:var(--magenta);background:rgba(255,43,214,.08);box-shadow:inset 0 0 0 1px rgba(255,43,214,.6)}
+button:disabled{opacity:.45;cursor:default}
+select,textarea{width:100%;border:1px solid var(--line);padding:9px 10px;font:13px/1.5 var(--mono);background:rgba(0,0,0,.45);color:var(--text);outline:none}
+textarea{min-height:64px;resize:vertical}
+.field{margin-top:10px}
+.field span{display:block;font:12px var(--mono);color:var(--muted);margin-bottom:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.tile{position:relative;padding:0;aspect-ratio:4/3;background:#000;box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.tile img{width:100%;height:100%;object-fit:cover;display:block;opacity:.85}
+.tile.sel{box-shadow:inset 0 0 0 3px var(--magenta)}
+.tile.sel img{opacity:1}
+.tile[disabled] img{opacity:.25}
+.tile .tag{position:absolute;left:0;right:0;bottom:0;font:10px/1.6 var(--mono);background:rgba(0,0,0,.7);color:var(--muted);text-align:center}
+.error{font:12px/1.6 var(--mono);color:var(--red);border:1px solid rgba(255,59,92,.45);background:rgba(255,59,92,.07);padding:8px 10px;margin-top:10px}
+.muted{color:var(--muted);font:12px/1.6 var(--mono)}
+.exp-head{display:flex;gap:12px;align-items:flex-start}
+.exp-head img{width:120px;aspect-ratio:4/3;object-fit:cover;border:1px solid var(--line);flex:none}
+.exp-head h2{margin:0 0 4px;font:700 16px var(--sans);color:#fff}
+.exp-head p{margin:2px 0;font-size:13px}
+.exp-head b{color:var(--amber);font-weight:600}
+details.sensors{margin-top:8px}
+details summary{cursor:pointer;font:12px var(--mono);color:var(--muted);list-style:none}
+details summary::before{content:"▸ ";color:var(--magenta)}
+details[open] summary::before{content:"▾ "}
+.sensors pre{white-space:pre-wrap;font:12px/1.6 var(--mono);color:var(--text);margin:6px 0 0}
+.answer{border:1px solid rgba(255,43,214,.35);border-left:3px solid var(--magenta);background:rgba(0,0,0,.5);margin-top:10px}
+.answer > summary{padding:9px 10px;font:600 13px var(--mono);color:var(--text)}
+.answer .body{padding:0 12px 12px;font-size:14px}
+.answer h3{font:700 13px var(--mono);color:var(--magenta);margin:12px 0 4px}
+.answer h3::before{content:"> ";color:var(--cyan)}
+.answer p{margin:4px 0}
+.answer ul{margin:4px 0;padding-left:18px}
+.group-tag{font:11px var(--mono);padding:2px 6px;margin-left:6px;border:1px solid currentColor}
+.group-tag.on{color:var(--green)}
+.group-tag.off{color:var(--amber)}
+.score{display:grid;gap:8px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.score .q{font:12px var(--mono);color:var(--muted);margin-bottom:4px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{padding:7px 10px;font-size:12px}
+.seg button.on{background:var(--cyan);color:#001318}
+.seg.neg button.on{background:var(--red);color:#fff}
+table{width:100%;border-collapse:collapse;font:13px var(--mono)}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:center}
+th{color:var(--cyan);font-weight:600}
+.win{color:var(--green);font-weight:700}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>对照实验 // EXPERIMENT</h1>
+    <a class="back" href="/">← 返回主页</a>
+  </header>
+  <div class="sub">问题：AI 看病时，加上环境数据会不会更准？</div>
+
+  <section class="panel">
+    <div class="label">How</div>
+    <ol class="steps">
+      <li>先用主页“拍照”拍下实验用的植物（要在 Uno 在线时拍，照片才带环境数据）。</li>
+      <li>在下面选这张照片、选实验情况、写好标准答案，点“开始实验”。</li>
+      <li>系统会让 AI 分析 6 次：3 次带环境数据、3 次只看照片，顺序打乱，看不出哪个是哪组。</li>
+      <li>请不知道分组的人一起，给每个回答打分。</li>
+      <li>全部打完分，再点“揭晓结果”。</li>
+    </ol>
+  </section>
+
+  <section class="panel">
+    <div class="label">New experiment</div>
+    <div class="grid" id="picker"></div>
+    <div class="muted" id="pickerEmpty" hidden>还没有照片，先去主页拍一张。</div>
+    <div class="field">
+      <span>实验情况</span>
+      <select id="scenario"></select>
+    </div>
+    <div class="field">
+      <span>标准答案（这盆植物真实的状况，打分时对照它）</span>
+      <textarea id="truth"></textarea>
+    </div>
+    <div class="row">
+      <button class="primary" id="startBtn" disabled>开始实验（约 2 分钟）</button>
+    </div>
+    <div class="error" id="newError" hidden></div>
+  </section>
+
+  <section class="panel">
+    <div class="label">Experiments</div>
+    <div id="exps"></div>
+    <div class="muted" id="expsEmpty">还没有实验。</div>
+  </section>
+
+  <section class="panel">
+    <div class="label">Result</div>
+    <div id="summary"></div>
+    <div class="row">
+      <button class="magenta" id="revealBtn">揭晓结果</button>
+      <a class="btn" href="/api/experiments.csv">导出表格（Excel）</a>
+    </div>
+  </section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const SCENARIOS = [
+  ['A 土太干', '缺水，需要浇水'],
+  ['B 土太湿', '不要再浇水，注意积水'],
+  ['C 光线不足', '光照不够，需要增加光照'],
+  ['D 一切正常', '健康，正常养护即可'],
+  ['E 有黄叶，土又很湿', '积水伤根导致黄叶，应控水（不是缺水）'],
+  ['自定义', ''],
+];
+let photos = [], exps = [], selected = null, pollTimer = null;
+let revealed = false;
+try { revealed = localStorage.getItem('exp-revealed') === '1'; } catch (e) {}
+
+async function api(url, opts = {}) {
+  const res = await fetch(url, opts);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `请求失败（${res.status}）`);
+  return data;
+}
+const post = (url, body) => api(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body || {})});
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// 和主页一样：只处理模型回答里常见的标题、列表、加粗
+function md(text) {
+  let html = '', inList = false;
+  for (const raw of text.split('\n')) {
+    const line = esc(raw.trim()).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    const item = line.match(/^(?:[-*•]|\d+[.、)])\s+(.*)/);
+    if (item) { if (!inList) { html += '<ul>'; inList = true; } html += `<li>${item[1]}</li>`; continue; }
+    if (inList) { html += '</ul>'; inList = false; }
+    const head = line.match(/^#{1,6}\s+(.*)/);
+    if (head) { html += `<h3>${head[1]}</h3>`; continue; }
+    if (line) html += `<p>${line}</p>`;
+  }
+  return html + (inList ? '</ul>' : '');
+}
+const total = s => s && s.hit != null && s.useful != null && s.wrong != null ? s.hit + s.useful - s.wrong : null;
+
+// ---------- 新建实验 ----------
+$('#scenario').innerHTML = SCENARIOS.map(([k], i) => `<option value="${i}">${esc(k)}</option>`).join('');
+$('#scenario').onchange = () => { $('#truth').value = SCENARIOS[$('#scenario').value][1]; };
+$('#truth').value = SCENARIOS[0][1];
+
+function renderPicker() {
+  const done = new Set(exps.map(e => e.name));
+  const list = photos.slice(0, 24);
+  $('#pickerEmpty').hidden = list.length > 0;
+  $('#picker').innerHTML = list.map(p => {
+    const why = !p.has_sensors ? '无环境数据' : done.has(p.name) ? '已做过' : p.taken.slice(6);
+    const off = !p.has_sensors || done.has(p.name);
+    return `<button class="tile ${p.name === selected ? 'sel' : ''}" data-name="${p.name}" ${off ? 'disabled' : ''}>
+      <img src="${p.thumb}" alt="${p.taken}" loading="lazy"><span class="tag">${esc(why)}</span></button>`;
+  }).join('');
+  $('#startBtn').disabled = !selected;
+}
+$('#picker').onclick = e => {
+  const tile = e.target.closest('.tile');
+  if (!tile || tile.disabled) return;
+  selected = tile.dataset.name === selected ? null : tile.dataset.name;
+  renderPicker();
+};
+$('#startBtn').onclick = async () => {
+  const i = +$('#scenario').value;
+  const scenario = SCENARIOS[i][0] === '自定义' ? '自定义' : SCENARIOS[i][0];
+  $('#newError').hidden = true;
+  $('#startBtn').disabled = true;
+  try {
+    await post(`/api/photos/${selected}/experiment`, {scenario, truth: $('#truth').value.trim()});
+    selected = null;
+    await loadExps();
+  } catch (e) {
+    $('#newError').textContent = e.message;
+    $('#newError').hidden = false;
+  }
+  renderPicker();
+};
+
+// ---------- 实验列表和打分 ----------
+function seg(name, run, key, options, neg) {
+  const cur = (run.score || {})[key];
+  return `<div><div class="q">${options.q}</div><div class="seg ${neg ? 'neg' : ''}">` +
+    options.items.map(([v, label]) =>
+      `<button class="${cur === v ? 'on' : ''}" data-act="score" data-name="${name}" data-run="${run.id}" data-key="${key}" data-val="${v}">${label}</button>`
+    ).join('') + '</div></div>';
+}
+
+function renderAnswer(e, runId, n) {
+  const r = e.runs.find(x => x.id === runId);
+  const t = total(r.score);
+  const tag = revealed ? `<span class="group-tag ${r.with_data ? 'on' : 'off'}">${r.with_data ? '带环境数据' : '只看照片'}</span>` : '';
+  const state = r.text ? (t != null ? `已打分 ${t} 分` : '待打分') : r.error ? '出错' : '分析中…';
+  let body;
+  if (r.text) {
+    body = md(r.text) + `<div class="score">
+      ${seg(e.name, r, 'hit', {q: '说对主要问题了吗？', items: [[0, '没说对'], [1, '说对了 +1']]})}
+      ${seg(e.name, r, 'useful', {q: '建议具体、能照着做吗？', items: [[0, '不能 0'], [1, '一般 +1'], [2, '很具体 +2']]})}
+      ${seg(e.name, r, 'wrong', {q: '有没有错误的建议？（比如土很湿还说要浇水）', items: [[0, '没有'], [1, '有 −1']]}, true)}
+    </div>`;
+  } else if (r.error) {
+    body = `<div class="error">${esc(r.error)}</div>`;
+  } else {
+    body = '<p class="muted">AI 正在分析，大约 20～40 秒……</p>';
+  }
+  const open = r.text && t == null ? 'open' : '';
+  return `<details class="answer" ${open}><summary>回答 ${n}${tag} · ${state}</summary><div class="body">${body}</div></details>`;
+}
+
+function renderExps() {
+  $('#expsEmpty').hidden = exps.length > 0;
+  $('#exps').innerHTML = exps.map(e => {
+    const done = e.runs.filter(r => r.text).length;
+    const failed = e.runs.some(r => r.error);
+    return `<div class="panel">
+      <div class="exp-head">
+        <a href="${e.url}" target="_blank"><img src="${e.thumb}" alt="实验照片"></a>
+        <div>
+          <h2>${esc(e.scenario)}</h2>
+          <p>标准答案：<b>${esc(e.truth)}</b></p>
+          <p class="muted">拍摄 ${e.taken} · 已完成 ${done}/${e.runs.length}${e.running ? ' · 进行中' : ''}</p>
+        </div>
+      </div>
+      <details class="sensors"><summary>拍照时的环境数据</summary><pre>${esc(e.sensors)}</pre></details>
+      ${e.order.map((id, i) => renderAnswer(e, id, i + 1)).join('')}
+      <div class="row">
+        ${failed && !e.running ? `<button data-act="retry" data-name="${e.name}">重试出错的</button>` : ''}
+        ${!e.running ? `<button class="danger" data-act="delete" data-name="${e.name}">删除这个实验</button>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+  renderSummary();
+}
+
+$('#exps').onclick = async ev => {
+  const b = ev.target.closest('button[data-act]');
+  if (!b) return;
+  const name = b.dataset.name;
+  try {
+    if (b.dataset.act === 'score') {
+      const e = exps.find(x => x.name === name);
+      const r = e.runs.find(x => x.id === b.dataset.run);
+      const score = {hit: null, useful: null, wrong: null, ...(r.score || {})};
+      score[b.dataset.key] = +b.dataset.val;
+      Object.assign(e, await post(`/api/experiments/${name}/score`, {run: r.id, ...score}));
+      renderExps();
+      return;
+    }
+    if (b.dataset.act === 'retry') await post(`/api/photos/${name}/experiment`, {});
+    if (b.dataset.act === 'delete') {
+      if (!confirm('删除这个实验和它的打分？照片会保留。')) return;
+      await api(`/api/experiments/${name}`, {method: 'DELETE'});
+    }
+    await loadExps();
+  } catch (e) { alert(e.message); }
+};
+
+// ---------- 结果 ----------
+function stats(runs) {
+  const s = runs.map(r => r.score).filter(x => total(x) != null);
+  const avg = f => s.length ? (s.reduce((a, x) => a + f(x), 0) / s.length) : null;
+  return {n: s.length, hit: avg(x => x.hit), useful: avg(x => x.useful), wrong: s.filter(x => x.wrong).length, total: avg(total)};
+}
+const pct = v => v == null ? '—' : Math.round(v * 100) + '%';
+const num = v => v == null ? '—' : v.toFixed(2);
+
+function renderSummary() {
+  const all = exps.flatMap(e => e.runs.filter(r => r.text));
+  const scored = all.filter(r => total(r.score) != null).length;
+  $('#revealBtn').textContent = revealed ? '隐藏组别（重新盲评）' : '揭晓结果';
+  if (!revealed) {
+    $('#summary').innerHTML = `<p class="muted">已打分 ${scored} / ${all.length} 个回答。全部打完分再揭晓，打分才公平。</p>`;
+    return;
+  }
+  const on = stats(all.filter(r => r.with_data)), off = stats(all.filter(r => !r.with_data));
+  const better = (a, b, lowWins) => a != null && b != null && (lowWins ? a < b : a > b) ? 'win' : '';
+  let html = `<table>
+    <tr><th></th><th>带环境数据</th><th>只看照片</th></tr>
+    <tr><td>打了分的回答</td><td>${on.n}</td><td>${off.n}</td></tr>
+    <tr><td>说对主要问题</td><td class="${better(on.hit, off.hit)}">${pct(on.hit)}</td><td class="${better(off.hit, on.hit)}">${pct(off.hit)}</td></tr>
+    <tr><td>建议具体（满分 2）</td><td class="${better(on.useful, off.useful)}">${num(on.useful)}</td><td class="${better(off.useful, on.useful)}">${num(off.useful)}</td></tr>
+    <tr><td>出现错误建议</td><td class="${better(on.wrong, off.wrong, true)}">${on.wrong} 次</td><td class="${better(off.wrong, on.wrong, true)}">${off.wrong} 次</td></tr>
+    <tr><td>平均总分（满分 3）</td><td class="${better(on.total, off.total)}">${num(on.total)}</td><td class="${better(off.total, on.total)}">${num(off.total)}</td></tr>
+  </table>`;
+  if (exps.length > 1) {
+    html += `<p class="muted" style="margin-top:12px">按实验情况看平均总分：</p><table>
+      <tr><th>实验情况</th><th>带环境数据</th><th>只看照片</th></tr>` +
+      exps.map(e => {
+        const a = stats(e.runs.filter(r => r.with_data && r.text)), b = stats(e.runs.filter(r => !r.with_data && r.text));
+        return `<tr><td>${esc(e.scenario)}</td><td class="${better(a.total, b.total)}">${num(a.total)}</td><td class="${better(b.total, a.total)}">${num(b.total)}</td></tr>`;
+      }).join('') + '</table>';
+  }
+  html += '<p class="muted">绿色表示这一项更好。结果是多少就记多少，没有差别也是一个结论。</p>';
+  $('#summary').innerHTML = html;
+}
+$('#revealBtn').onclick = () => {
+  revealed = !revealed;
+  try { localStorage.setItem('exp-revealed', revealed ? '1' : '0'); } catch (e) {}
+  renderExps();
+};
+
+// ---------- 加载 ----------
+async function loadExps() {
+  clearTimeout(pollTimer);
+  try { exps = await api('/api/experiments'); } catch (e) { return; }
+  renderExps();
+  renderPicker();
+  if (exps.some(e => e.running)) pollTimer = setTimeout(loadExps, 3000);
+}
+async function loadPhotos() {
+  try { photos = await api('/api/photos'); } catch (e) { photos = []; }
+  renderPicker();
+}
+loadPhotos().then(loadExps);
+</script>
+</body>
+</html>

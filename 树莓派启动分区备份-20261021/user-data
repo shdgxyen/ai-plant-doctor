@@ -1,0 +1,26 @@
+#cloud-config
+manage_resolv_conf: false
+
+hostname: "Hannah"
+manage_etc_hosts: true
+packages:
+- avahi-daemon
+apt:
+  preserve_sources_list: true
+  conf: |
+    Acquire {
+      Check-Date "false";
+    };
+timezone: "Asia/Shanghai"
+keyboard:
+  model: pc105
+  layout: "cn"
+user:
+  name: "greenhouse"
+  shell: /bin/bash
+  lock_passwd: false
+  passwd: "$y$jB5$0NpBG7LIAVHRF7YRnNHRm.$KVQC5yDzfJpB6wqlRucNpdSpfPuHDn0pJmwBadaIwN0"
+  sudo: null
+ssh_pwauth: true
+runcmd:
+  - [ systemctl, enable, --now, ssh ]

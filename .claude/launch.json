@@ -1,0 +1,15 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "experiment-preview",
+      "runtimeExecutable": "/private/tmp/claude-501/-Users-huyubo-Library-Application-Support-Claude-scratch-workspaces-5c49a6bc-337a-44d0-af02-f9620b0d72c4-b752554f-27d1-434a-92b8-05095170530f-scratch-2026-10-18-6b302a/8e869a04-3c08-4f8d-a9a4-2852b2c0f0ab/scratchpad/testenv/bin/python",
+      "runtimeArgs": [
+        "/private/tmp/claude-501/-Users-huyubo-Library-Application-Support-Claude-scratch-workspaces-5c49a6bc-337a-44d0-af02-f9620b0d72c4-b752554f-27d1-434a-92b8-05095170530f-scratch-2026-10-18-6b302a/8e869a04-3c08-4f8d-a9a4-2852b2c0f0ab/scratchpad/test_server.py",
+        "/Users/huyubo/Library/Application Support/Claude/scratch-workspaces/5c49a6bc-337a-44d0-af02-f9620b0d72c4/b752554f-27d1-434a-92b8-05095170530f/scratch-2026-10-18-6b302a/plantcam",
+        "/Users/huyubo/Library/Application Support/Claude/scratch-workspaces/5c49a6bc-337a-44d0-af02-f9620b0d72c4/b752554f-27d1-434a-92b8-05095170530f/scratch-2026-10-18-6b302a/雏鹰杯申报材料/images/fig_pothos.jpg"
+      ],
+      "port": 8765
+    }
+  ]
+}
